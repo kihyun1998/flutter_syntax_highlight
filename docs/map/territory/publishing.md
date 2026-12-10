@@ -5,7 +5,7 @@
 Shipping the package to pub.dev: the manifest and SDK floor, what goes into
 the archive, the public docs a consumer reads (README, CHANGELOG, screenshots,
 `NOTICES`, LICENSE), versioning, and dependency updates. Releases are
-`release:` commits; no CI workflow publishes.
+`release:` commits, published by pushing a `v<version>` tag.
 
 ## Governing decisions
 
@@ -31,11 +31,22 @@ From `pubspec.yaml`, `.pubignore` and `.github/dependabot.yml` comments:
 - `NOTICES` must be in the archive — `test/widget/presets_test.dart` `ships in the package` checks `.pubignore` does not exclude it.
 - Dependabot opens weekly pub PRs at the root only, labelled `needs-triage`
   (#33).
+- **A release is a tag push.** Pushing `v<version>` runs
+  `.github/workflows/publish.yml`, which calls `dart-lang/setup-dart`'s
+  reusable publish workflow (`@v1`) in the GitHub environment `pub.dev`.
+  pub.dev accepts it only because the package's Admin tab names this
+  repository, the tag pattern `v{{version}}` and that environment, and it
+  accepts automated publishing only from a tag push. So the tag goes on the
+  commit to publish, and a hand `pub publish` before the tag makes the tag's
+  run fail on a version that already exists. The workflow runs `pub publish
+  --dry-run` before it publishes (dart.dev's *Automated publishing* page, read
+  2026-12-10; the workflow's source at `v1`).
 
 ## Code
 
 - `pubspec.yaml`, `.pubignore`, `CHANGELOG.md`, `README.md`, `NOTICES`,
   `LICENSE`, `screenshots/*.png`, `.github/dependabot.yml`,
+  `.github/workflows/publish.yml`,
   `lib/flutter_syntax_highlight.dart` (the export surface).
 
 ## Reference behaviour
@@ -58,7 +69,7 @@ From `pubspec.yaml`, `.pubignore` and `.github/dependabot.yml` comments:
 
 ## Known holes / open
 
-- No release automation or tag convention beyond `release:` commit subjects;
-  how a release is cut is not written down in the repo.
+- No tag exists yet for the releases before the publish workflow; the first
+  `v<version>` tag starts the convention.
 - README screenshots are static PNGs; nothing checks they still match the
   derived default or presets.
